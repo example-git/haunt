@@ -1,4 +1,4 @@
-> Documentation from the pinned [example-git/haunt-server](https://github.com/example-git/haunt-server/blob/e3a5efdeeb74ab310debeadd8c82098e73e4e4b2/docs/endpoints.md) source. Refresh with `python3 scripts/sync-docs.py`.
+> Documentation from the pinned [example-git/haunt-server](https://github.com/example-git/haunt-server/blob/2f860bc310933fd0e79dad964f2365bf7b1d91b4/docs/endpoints.md) source. Refresh with `python3 scripts/sync-docs.py`.
 
 # Generated HTTP endpoints
 
@@ -115,7 +115,7 @@ Interactive reference: `/docs/`. Specifications: `/openapi.json` and `/websocket
 | POST | `/api/v1/channels/{id}/ai/presets` | Create an AI persona (ManageChannels) | Bearer | 200 |
 | POST | `/api/v1/channels/{id}/ai/turns/{turn}/cancel` | Cancel an AI turn | Bearer | 200 |
 | POST | `/api/v1/channels/{id}/ai/turns/{turn}/retry` | Explicitly retry an interrupted or failed AI turn | Bearer | 200 |
-| POST | `/api/v1/conversations/{id}/attachments` | Upload raw image or video bytes | Bearer | 201 |
+| POST | `/api/v1/conversations/{id}/attachments` | Upload an image, video, small UTF-8 text file, or encrypted DM attachment | Bearer | 201 |
 | POST | `/api/v1/conversations/{id}/encryption/events` | Compare-and-swap an MLS group revision and consume single-use key packages | Bearer | 200 |
 | POST | `/api/v1/conversations/{id}/messages` | Commit a message with retry deduplication | Bearer | 201 |
 | POST | `/api/v1/dms` | Get or create a DM for a participant set | Bearer | 201 |

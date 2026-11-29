@@ -1,4 +1,4 @@
-> Documentation from the pinned [example-git/haunt-client](https://github.com/example-git/haunt-client/blob/52edb8f5d03be99c9b331dceb161caab8e9117a2/docs/web-hosting.md) source. Refresh with `python3 scripts/sync-docs.py`.
+> Documentation from the pinned [example-git/haunt-client](https://github.com/example-git/haunt-client/blob/eacd64e76f82d3c238e3992007aa4afa43a8f559/docs/web-hosting.md) source. Refresh with `python3 scripts/sync-docs.py`.
 
 # Standalone web hosting
 
