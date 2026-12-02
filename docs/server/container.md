@@ -1,6 +1,6 @@
-> Documentation from the pinned [example-git/haunt-server](https://github.com/example-git/haunt-server/blob/4d705000a107eb34a0d2718b37bff912fd555d1a/docs/container.md) source. Refresh with `python3 scripts/sync-docs.py`.
+> Documentation from the pinned [example-git/haunt-server](https://github.com/example-git/haunt-server/blob/b67829feee7d6b5b3a928cfc94881359184da8f9/docs/container.md) source. Refresh with `python3 scripts/sync-docs.py`.
 
-For the published image and first-login instructions, use the [central installation guide](https://github.com/example-git/haunt-server/blob/4d705000a107eb34a0d2718b37bff912fd555d1a/installation.md). The detailed source-build and runtime guide follows.
+For the published image and first-login instructions, use the [central installation guide](https://github.com/example-git/haunt-server/blob/b67829feee7d6b5b3a928cfc94881359184da8f9/installation.md). The detailed source-build and runtime guide follows.
 
 # One-container installation
 

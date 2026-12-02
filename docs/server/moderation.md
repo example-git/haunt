@@ -1,4 +1,4 @@
-> Documentation from the pinned [example-git/haunt-server](https://github.com/example-git/haunt-server/blob/4d705000a107eb34a0d2718b37bff912fd555d1a/docs/moderation.md) source. Refresh with `python3 scripts/sync-docs.py`.
+> Documentation from the pinned [example-git/haunt-server](https://github.com/example-git/haunt-server/blob/b67829feee7d6b5b3a928cfc94881359184da8f9/docs/moderation.md) source. Refresh with `python3 scripts/sync-docs.py`.
 
 # Server moderation
 
