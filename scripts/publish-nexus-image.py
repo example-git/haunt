@@ -55,16 +55,21 @@ def main():
 
     index = manifest(release, optional=True)
     if index is None:
-        output("docker", "buildx", "imagetools", "create", "--tag", release, "--annotation",
-               "index:org.opencontainers.image.version=" + version, *(IMAGE + "@" + d for d in expected.values()))
+        output("docker", "buildx", "imagetools", "create", "--tag", release,
+               *(IMAGE + "@" + d for d in expected.values()))
         index = manifest(release)
     actual = [(d["platform"]["os"], d["platform"]["architecture"], d["digest"]) for d in index["manifests"]]
     if sorted(actual) != sorted(("linux", arch, digest) for arch, digest in expected.items()):
         raise ValueError("Published release manifest differs from verified images")
     previous = manifest(alias, optional=True)
-    if previous and int(previous["annotations"]["org.opencontainers.image.version"].removeprefix("sync-")) > number:
-        print(f"Verified {release}. A newer independent release already owns {alias}.")
-        return
+    if previous:
+        arch = next(d for d in previous["manifests"] if d["platform"]["architecture"] == "amd64")
+        config = json.loads(output("docker", "buildx", "imagetools", "inspect", IMAGE + "@" + arch["digest"],
+                                   "--format", "{{json .Image}}"))
+        previous_version = config["config"]["Labels"]["org.opencontainers.image.version"]
+        if int(previous_version.removeprefix("sync-")) > number:
+            print(f"Verified {release}. A newer independent release already owns {alias}.")
+            return
     output("docker", "buildx", "imagetools", "create", "--tag", alias, release)
     if manifest(alias) != index:
         raise ValueError("Independent channel differs from the verified release")
