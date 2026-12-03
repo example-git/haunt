@@ -13,6 +13,9 @@ def sql(query):
 result={}
 for table,removed,order in [('configuration',None,'singleton'),('accounts','vault_sequence','id'),('vaults','change_sequence','account_id,scope')]:
     value='to_jsonb(t)'+(" - '"+removed+"'" if removed else '')
+    if table == 'vaults':
+        # Derived byte counts and absent retention fields do not change a legacy vault.
+        value = "(" + value + " - 'payload_bytes' - 'pruned_through' - 'history_time') || jsonb_strip_nulls(jsonb_build_object('pruned_through',to_jsonb(t)->'pruned_through','history_time',to_jsonb(t)->'history_time'))"
     data=sql('SELECT coalesce(jsonb_agg('+value+' ORDER BY '+order+"),'[]'::jsonb)::text FROM haunt_sync."+table+' t')
     result[table]={'rows':len(json.loads(data)),'sha256':hashlib.sha256(data).hexdigest()}
 result['saved_password_sha256']=hashlib.sha256(Path('/data/database-password').read_bytes()).hexdigest()

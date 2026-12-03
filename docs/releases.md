@@ -55,6 +55,22 @@ continue through the full stable pipeline. Development updates are manual.
 
 ## Stable release
 
+### Independent Nexus images
+
+To release the pinned sync service on its own, run **Nexus image release** on
+`main` with `publish` enabled. The hub runs the protocol suite and tests the
+native AMD64 and ARM64 containers before publishing
+`ghcr.io/example-git/haunt-sync:sync-<workflow run number>`. The moving
+`sync-latest` tag tracks this channel. The regular `latest` tag follows
+coordinated hub releases.
+
+Nexus operators choose when to install the published image. Pin the numbered
+tag in `HAUNT_SYNC_IMAGE` and recreate the existing Compose service with its
+database volume. Desktop, web and community server releases use the separate
+coordinated workflow below.
+
+### Coordinated release
+
 Start **Hub stable release** from `main`. Select patch, minor, major, or provide
 an explicit higher `X.Y.Z` version. The workflow reserves a draft hub release,
 records exact gitlink revisions, and stamps package versions in build checkouts.

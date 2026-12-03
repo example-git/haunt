@@ -253,6 +253,9 @@ def sync(stage, config, plan):
     inspect = lambda: json.loads(run("docker", "inspect", container))[0]
     old = inspect()
     image = "ghcr.io/example-git/haunt-sync:" + plan["version"]
+    independent = plan.get("channel") == "sync-image"
+    if independent:
+        image += "@" + plan["image_digest"]
     run("docker", "pull", image)
     new_image = json.loads(run("docker", "image", "inspect", image))[0]
     labels = new_image["Config"]["Labels"]
@@ -304,7 +307,8 @@ def sync(stage, config, plan):
         check(mounts == before["mounts"] and current["RestartCount"] == 0 and current["Image"] == new_image["Id"], "Sync mounts, image or restarts changed")
         environment = hashlib.sha256(json.dumps(sorted(v for v in current["Config"]["Env"] if v.startswith("HAUNT_"))).encode()).hexdigest()
         check(environment == before["environment"], "Sync runtime configuration changed")
-        run("python3", str(stage / "import-sync-updates.py"), str(stage / "publish"), "--destination", config["updates_directory"], "--publisher-config", str(stage / "publisher.json"))
+        if not independent:
+            run("python3", str(stage / "import-sync-updates.py"), str(stage / "publish"), "--destination", config["updates_directory"], "--publisher-config", str(stage / "publisher.json"))
         return {"version": plan["version"], "image": new_image["Id"], "rollback": str(backup), "accounts": after["accounts"]["rows"], "vaults": after["vaults"]["rows"], "public_verification": "pending"}
     except Exception:
         atomic_file(backup / ".env", env_file, 0o600)
@@ -316,9 +320,16 @@ def main():
     os.umask(0o077)
     stage = Path(sys.argv[1]).resolve()
     plan = json.loads((stage / "plan.json").read_text())
-    check(plan["channel"] == "stable" and re.fullmatch(r"\d+\.\d+\.\d+", plan["version"]), "Development releases cannot deploy")
+    independent = plan["channel"] == "sync-image"
+    if independent:
+        check(re.fullmatch(r"sync-[1-9]\d*", plan["version"]) and re.fullmatch(r"sha256:[a-f0-9]{64}", plan["image_digest"]), "Invalid independent Nexus release")
+    else:
+        check(plan["channel"] == "stable" and re.fullmatch(r"\d+\.\d+\.\d+", plan["version"]), "Development releases cannot deploy")
     config = json.loads((stage / "deployment.json").read_text())
-    verify_payload(stage, config, plan)
+    if independent:
+        check(config["kind"] == "sync" and not config.get("mode"), "Independent Nexus release requires a sync service deployment")
+    else:
+        verify_payload(stage, config, plan)
     if config.get("mode") == "feed-only":
         result = sync_feed(stage, config, plan)
         result["completed_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
