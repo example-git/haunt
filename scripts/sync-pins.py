@@ -55,6 +55,8 @@ def pinned(root, path):
 
 
 def require_clean(path):
+    if git(path, "diff", "--cached", "--name-only", "--ignore-submodules=dirty"):
+        raise ValueError("Commit staged changes before synchronizing: " + str(path))
     if git(path, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"):
         raise ValueError("Commit tracked changes before synchronizing: " + str(path))
 
@@ -117,11 +119,11 @@ def synchronize(root, branch, sources, heads, push=False):
     server_changed = commit(server, ["client", *["internal/audioplugin/default/" + name for name in PACKAGE_FILES]],
                             "build: synchronize embedded client and RNNoise pins")
     previous_docs = set(json.loads((root / "docs/sources.json").read_text()))
-    for script in ["check-pins.py", "sync-docs.py"]:
-        subprocess.run(["python3", str(root / "scripts" / script)], cwd=root, check=True)
+    subprocess.run(["python3", str(root / "scripts/sync-docs.py")], cwd=root, check=True)
     current_docs = set(json.loads((root / "docs/sources.json").read_text()))
     owned = [*sources, "docs/sources.json", *sorted(previous_docs | current_docs)]
     git(root, "add", "--", *owned)
+    subprocess.run(["python3", str(root / "scripts/check-pins.py"), "--index"], cwd=root, check=True)
     subprocess.run(["python3", str(root / "scripts/check-docs.py")], cwd=root, check=True)
     changed = commit(root, [],
                      "build: synchronize " + branch + " component pins")

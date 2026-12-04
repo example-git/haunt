@@ -1,4 +1,4 @@
-> Documentation from the pinned [example-git/haunt-server](https://github.com/example-git/haunt-server/blob/1ed6ecc3ab3b8221c1a086ee49045bf367c823ae/docs/server-menus.md) source. Refresh with `python3 scripts/sync-docs.py`.
+> Documentation from the pinned [example-git/haunt-server](https://github.com/example-git/haunt-server/blob/44ed61aefafcb4c5cafd8cfbc920408c309447e0/docs/server-menus.md) source. Refresh with `python3 scripts/sync-docs.py`.
 
 # Server-provided menus
 

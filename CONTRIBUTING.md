@@ -22,6 +22,13 @@ python3 scripts/sync-docs.py --check
 python3 scripts/check-docs.py
 ```
 
+When a component URL changes in `.gitmodules`, run
+`git submodule sync --recursive` before updating an existing checkout.
+Publish the component commit first. For a client change, commit and push
+the server's `client` pin next, then stage both `client` and `server` in the hub.
+Run `python3 scripts/check-pins.py --index` to verify those staged pins before
+committing. CI checks out the commits recorded at every level.
+
 Component repositories document their own build and test commands. A coordinated
 change may require separate reviews before this repository advances its pins.
 

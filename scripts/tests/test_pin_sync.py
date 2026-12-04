@@ -92,7 +92,79 @@ class PinSyncTests(unittest.TestCase):
         sources = pins.components(self.root, branch)
         with patch.object(pins, "ROOT", self.root):
             heads = pins.remote_heads(sources)
-        return pins.synchronize(self.root, branch, sources, heads, push=True)
+        result = pins.synchronize(self.root, branch, sources, heads, push=True)
+        checked = self.check_pins()
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        return result
+
+    def check_pins(self, *args):
+        return subprocess.run(["python3", str(self.root / "scripts/check-pins.py"), *args],
+                              cwd=self.root, capture_output=True, text=True)
+
+    def test_pin_check_rejects_self_consistent_stale_components(self):
+        self.synchronize("main")
+        original = {name: self.git(self.root / name, "rev-parse", "HEAD") for name in self.paths}
+        seed = self.seeds["client"]
+        self.write(seed, "README.md", "Updated client\n")
+        self.save(seed)
+        self.git(seed, "push", "origin", "main")
+        self.synchronize("main")
+        for name in ["server", "client"]:
+            self.git(self.root / name, "checkout", "--detach", original[name])
+        self.git(self.root / "server/client", "checkout", "--detach", original["client"])
+        embedded = self.git(self.root / "server", "ls-tree", "HEAD", "client").split()[2]
+        self.assertEqual(embedded, original["client"])
+        self.assertEqual(self.git(self.root / "server/client", "rev-parse", "HEAD"), embedded)
+        checked = self.check_pins()
+        self.assertNotEqual(checked.returncode, 0)
+        self.assertIn("differs from committed hub pin: client", checked.stderr)
+
+    def test_pin_check_rejects_each_component_mismatch(self):
+        self.synchronize("main")
+        for name in self.paths:
+            with self.subTest(component=name):
+                component = self.root / name
+                original = self.git(component, "rev-parse", "HEAD")
+                self.write(component, "README.md", "Uncoordinated component change\n")
+                revision = self.save(component)
+                checked = self.check_pins()
+                self.assertNotEqual(checked.returncode, 0)
+                self.assertIn("differs from committed hub pin: " + name, checked.stderr)
+                self.assertIn("expected " + original + ", got " + revision, checked.stderr)
+                self.git(component, "checkout", "--detach", original)
+
+    def test_pin_check_uses_committed_pins_unless_index_is_explicit(self):
+        self.synchronize("main")
+        hub = self.git(self.root, "rev-parse", "HEAD")
+        component = self.root / "sync"
+        original = self.git(component, "rev-parse", "HEAD")
+        self.write(component, "README.md", "Candidate sync change\n")
+        candidate = self.save(component)
+        self.git(self.root, "add", "sync")
+        committed = self.check_pins()
+        self.assertNotEqual(committed.returncode, 0)
+        self.assertIn("differs from committed hub pin: sync", committed.stderr)
+        staged = self.check_pins("--index")
+        self.assertEqual(staged.returncode, 0, staged.stderr)
+        self.git(component, "checkout", "--detach", original)
+        committed = self.check_pins()
+        self.assertEqual(committed.returncode, 0, committed.stderr)
+        staged = self.check_pins("--index")
+        self.assertNotEqual(staged.returncode, 0)
+        self.assertIn("differs from staged hub pin: sync", staged.stderr)
+        self.assertEqual(self.git(self.root, "rev-parse", "HEAD"), hub)
+        self.assertEqual(self.git(self.root, "ls-files", "--stage", "sync").split()[1], candidate)
+
+    def test_staged_gitlink_removal_preserves_committed_check_and_blocks_sync(self):
+        self.synchronize("main")
+        self.git(self.root, "update-index", "--force-remove", "sync")
+        self.assertEqual(self.check_pins().returncode, 0)
+        candidate = self.check_pins("--index")
+        self.assertNotEqual(candidate.returncode, 0)
+        self.assertIn(".gitmodules paths", candidate.stderr)
+        with self.assertRaisesRegex(ValueError, "Commit staged changes"):
+            self.synchronize("main")
+        self.assertEqual(self.git(self.root, "ls-files", "--stage", "sync"), "")
 
     def test_remote_dev_changes_update_embedded_client_and_docs_without_moving_main(self):
         original = self.git(self.hub_remote, "rev-parse", "main")
