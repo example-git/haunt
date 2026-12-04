@@ -152,7 +152,7 @@ jobs:
         env:
           HAUNT_SYNC_TEST_DATABASE_URL: postgres://haunt_sync_iteration:synthetic-ci-fixture@127.0.0.1:32768/haunt_sync_iteration?sslmode=disable
         run: python scripts/test-sync-container.py haunt-sync:check --client client
-      - name: Verify encrypted sync and disposable tunnel restart
+      - name: Verify encrypted sync and Quick mode restart on isolated loopback
         run: python scripts/test-sync-bundle.py haunt-sync:check --client client
       - name: Export tested image and binaries
         run: |
